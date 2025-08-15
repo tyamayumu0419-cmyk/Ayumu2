@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>車のゲーム</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html { height: 100%; background: #222; overflow: hidden; }
+    #game {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #444;
+    }
+    .car {
+      position: absolute;
+      bottom: 10px;
+      width: 50px;
+      height: 80px;
+      background: red;
+      border-radius: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .obstacle {
+      position: absolute;
+      top: -100px;
+      width: 50px;
+      height: 50px;
+      background: black;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div class="car" id="car"></div>
+  </div>
+
+  <script>
+    const car = document.getElementById('car');
+    const game = document.getElementById('game');
+    const carWidth = 50;
+    let carX = window.innerWidth / 2 - carWidth / 2;
+
+    // タッチ操作
+    let startX = 0;
+    window.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+    });
+
+    window.addEventListener('touchmove', e => {
+      const touchX = e.touches[0].clientX;
+      const deltaX = touchX - startX;
+      startX = touchX;
+      carX += deltaX;
+      carX = Math.max(0, Math.min(window.innerWidth - carWidth, carX));
+      car.style.left = carX + 'px';
+    });
+
+    // 障害物生成
+    function createObstacle() {
+      const obs = document.createElement('div');
+      obs.classList.add('obstacle');
+      obs.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+      game.appendChild(obs);
+
+      let pos = -50;
+      const interval = setInterval(() => {
+        pos += 5;
+        obs.style.top = pos + 'px';
+
+        // 衝突判定
+        const carRect = car.getBoundingClientRect();
+        const obsRect = obs.getBoundingClientRect();
+
+        if (
+          obsRect.top + obsRect.height > carRect.top &&
+          obsRect.left < carRect.right &&
+          obsRect.right > carRect.left
+        ) {
+          alert('ゲームオーバー！');
+          window.location.reload();
+          clearInterval(interval);
+        }
+
+        if (pos > window.innerHeight) {
+          obs.remove();
+          clearInterval(interval);
+        }
+      }, 30);
+    }
+
+    setInterval(createObstacle, 1500);
+  </script>
+</body>
+</html>
